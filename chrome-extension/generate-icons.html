@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Extension Icons</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        canvas { margin: 10px; border: 1px solid #ddd; }
+        .download-links { margin-top: 20px; }
+        .download-links a { 
+            display: block; 
+            margin: 5px 0; 
+            padding: 10px; 
+            background: #667eea; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 4px;
+            text-align: center;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Job Outreach Tracker - Icon Generator</h1>
+    <p>Click the buttons below to download placeholder icons for the Chrome extension.</p>
+    
+    <div id="canvases"></div>
+    <div class="download-links" id="downloads"></div>
+
+    <script>
+        // Icon sizes needed
+        const sizes = [16, 32, 48, 128];
+        
+        function generateIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            // Fill background
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Add border radius effect
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.15);
+            ctx.fill();
+            
+            // Reset composite operation
+            ctx.globalCompositeOperation = 'source-over';
+            
+            // Add clipboard icon (simplified)
+            const iconSize = size * 0.6;
+            const iconX = (size - iconSize) / 2;
+            const iconY = (size - iconSize) / 2;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize * 0.8);
+            
+            // Add clipboard top
+            ctx.fillRect(iconX + iconSize * 0.25, iconY - iconSize * 0.1, iconSize * 0.5, iconSize * 0.2);
+            
+            // Add lines to represent text
+            ctx.fillStyle = '#667eea';
+            const lineWidth = iconSize * 0.6;
+            const lineHeight = size * 0.05;
+            const lineX = iconX + iconSize * 0.2;
+            
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(lineX, iconY + iconSize * 0.3 + (i * lineHeight * 2), lineWidth, lineHeight);
+            }
+            
+            return canvas;
+        }
+        
+        function createDownloadLink(canvas, size) {
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `icon${size}.png`;
+                link.textContent = `Download icon${size}.png`;
+                document.getElementById('downloads').appendChild(link);
+            });
+        }
+        
+        // Generate icons
+        sizes.forEach(size => {
+            const canvas = generateIcon(size);
+            canvas.style.margin = '10px';
+            document.getElementById('canvases').appendChild(canvas);
+            createDownloadLink(canvas, size);
+        });
+        
+        // Polyfill for roundRect if needed
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.arcTo(x + width, y, x + width, y + height, radius);
+                this.arcTo(x + width, y + height, x, y + height, radius);
+                this.arcTo(x, y + height, x, y, radius);
+                this.arcTo(x, y, x + width, y, radius);
+                this.closePath();
+            };
+        }
+    </script>
+</body>
+</html>
